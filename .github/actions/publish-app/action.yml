@@ -1,0 +1,278 @@
+name: "Publish Android App to Releases Hub"
+description: "Generates version.json, updates apps.json + icon/privacy page (without touching index.html), and publishes APK release assets to a shared public hub repo."
+
+inputs:
+  token:
+    description: "GitHub token with Contents read/write access on hub_repo"
+    required: true
+  hub_repo:
+    description: "Public releases hub repository (owner/name)"
+    required: false
+    default: "Chatard38/mes-apps-releases"
+  app_id:
+    description: "Unique lowercase slug for this app (e.g. cielo-meteo, mijote)"
+    required: true
+  app_name:
+    description: "Display name for this app"
+    required: true
+  subtitle:
+    description: "Short French description shown when expanded"
+    required: false
+    default: ""
+  apk_path:
+    description: "Path to the built APK file on the runner"
+    required: true
+  apk_name:
+    description: "Asset filename to publish (e.g. Cielo-Meteo.apk)"
+    required: true
+  tag:
+    description: "Fixed release tag (defaults to <app_id>-latest)"
+    required: false
+    default: ""
+  icon_path:
+    description: "Optional path to a 512x512 PNG icon"
+    required: false
+    default: ""
+  privacy_path:
+    description: "Optional path to an HTML privacy policy"
+    required: false
+    default: ""
+  badges:
+    description: "Optional JSON array string of short badges"
+    required: false
+    default: '["Sans pub", "Sans compte", "Mises à jour auto"]'
+  run_number:
+    description: "Build number used to compute versionCode/versionName"
+    required: false
+    default: ""
+  notes:
+    description: "Optional release notes (defaults to latest commit subject)"
+    required: false
+    default: ""
+
+outputs:
+  version_name:
+    description: "Computed versionName"
+    value: ${{ steps.meta.outputs.version_name }}
+  version_code:
+    description: "Computed versionCode"
+    value: ${{ steps.meta.outputs.version_code }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Generate version.json and release_notes.md
+      id: meta
+      shell: bash
+      env:
+        INPUT_HUB_REPO: ${{ inputs.hub_repo }}
+        INPUT_APP_ID: ${{ inputs.app_id }}
+        INPUT_APP_NAME: ${{ inputs.app_name }}
+        INPUT_APK_PATH: ${{ inputs.apk_path }}
+        INPUT_APK_NAME: ${{ inputs.apk_name }}
+        INPUT_TAG: ${{ inputs.tag }}
+        INPUT_RUN_NUMBER: ${{ inputs.run_number }}
+        INPUT_NOTES: ${{ inputs.notes }}
+        GITHUB_RUN_NUMBER_ENV: ${{ github.run_number }}
+      run: |
+        set -euo pipefail
+        if [ ! -f "$INPUT_APK_PATH" ]; then
+          echo "::error::APK introuvable : $INPUT_APK_PATH"
+          exit 1
+        fi
+        RAW_RUN="${INPUT_RUN_NUMBER:-${GITHUB_RUN_NUMBER_ENV:-0}}"
+        if [[ ! "$RAW_RUN" =~ ^[0-9]+$ ]]; then
+          RAW_RUN=0
+        fi
+        TAG="${INPUT_TAG:-${INPUT_APP_ID}-latest}"
+        VERSION_CODE=$((RAW_RUN + 1))
+        if [ "$RAW_RUN" -gt 0 ]; then
+          VERSION_NAME="1.${RAW_RUN}"
+        else
+          VERSION_NAME="1.0"
+        fi
+        FILE_SIZE="$(wc -c < "$INPUT_APK_PATH" | tr -d ' ')"
+        SHA256="$(sha256sum "$INPUT_APK_PATH" | awk '{print $1}')"
+        UPDATED_AT="$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
+        BUILD_DATE="$(date -u '+%d/%m/%Y à %H:%M UTC')"
+        COMMIT_MSG="$(git log -1 --pretty=%s 2>/dev/null || echo "Mise à jour de ${INPUT_APP_NAME}")"
+        RELEASE_NOTES="${INPUT_NOTES:-$COMMIT_MSG}"
+
+        export TAG VERSION_CODE VERSION_NAME FILE_SIZE SHA256 UPDATED_AT BUILD_DATE RELEASE_NOTES
+        python3 - <<'PY'
+        import json, os
+        hub_repo = os.environ["INPUT_HUB_REPO"]
+        tag = os.environ["TAG"]
+        apk_name = os.environ["INPUT_APK_NAME"]
+        payload = {
+            "appId": os.environ["INPUT_APP_ID"],
+            "name": os.environ["INPUT_APP_NAME"],
+            "versionCode": int(os.environ["VERSION_CODE"]),
+            "versionName": os.environ["VERSION_NAME"],
+            "apkUrl": f"https://github.com/{hub_repo}/releases/download/{tag}/{apk_name}",
+            "fileSizeBytes": int(os.environ["FILE_SIZE"]),
+            "sha256": os.environ["SHA256"],
+            "updatedAt": os.environ["UPDATED_AT"],
+            "notes": os.environ["RELEASE_NOTES"],
+        }
+        with open("version.json", "w", encoding="utf-8") as f:
+            json.dump(payload, f, ensure_ascii=False, indent=2)
+            f.write("\n")
+        body = (
+            f"Version **v{os.environ['VERSION_NAME']}** compilée le {os.environ['BUILD_DATE']}.\n\n"
+            f"{os.environ['RELEASE_NOTES']}\n"
+        )
+        with open("release_notes.md", "w", encoding="utf-8") as f:
+            f.write(body)
+        PY
+        echo "version_name=${VERSION_NAME}" >> "$GITHUB_OUTPUT"
+        echo "version_code=${VERSION_CODE}" >> "$GITHUB_OUTPUT"
+
+    - name: Update apps.json, icon, and privacy page (never touches index.html)
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+        INPUT_HUB_REPO: ${{ inputs.hub_repo }}
+        INPUT_APP_ID: ${{ inputs.app_id }}
+        INPUT_APP_NAME: ${{ inputs.app_name }}
+        INPUT_SUBTITLE: ${{ inputs.subtitle }}
+        INPUT_APK_NAME: ${{ inputs.apk_name }}
+        INPUT_TAG: ${{ inputs.tag }}
+        INPUT_ICON_PATH: ${{ inputs.icon_path }}
+        INPUT_PRIVACY_PATH: ${{ inputs.privacy_path }}
+        INPUT_BADGES: ${{ inputs.badges }}
+      run: |
+        set -euo pipefail
+        if [ -z "$GH_TOKEN" ]; then
+          echo "::warning::Secret RELEASES_TOKEN absent — publication vers ${INPUT_HUB_REPO} ignorée."
+          exit 0
+        fi
+        SRC_DIR="$PWD"
+        HUB_DIR="$(mktemp -d)"
+        trap 'rm -rf "$HUB_DIR"' EXIT
+        TAG="${INPUT_TAG:-${INPUT_APP_ID}-latest}"
+        AUTH_URL="https://x-access-token:${GH_TOKEN}@github.com/${INPUT_HUB_REPO}.git"
+
+        if ! git clone --depth 1 "$AUTH_URL" "$HUB_DIR" 2>/dev/null; then
+          git -C "$HUB_DIR" init -b main
+          git -C "$HUB_DIR" remote add origin "$AUTH_URL"
+        fi
+        if ! git -C "$HUB_DIR" rev-parse --verify HEAD >/dev/null 2>&1; then
+          git -C "$HUB_DIR" checkout -B main
+        fi
+
+        ICON_REL=""
+        if [ -n "$INPUT_ICON_PATH" ] && [ -f "$SRC_DIR/$INPUT_ICON_PATH" ]; then
+          mkdir -p "$HUB_DIR/icons"
+          ICON_REL="icons/${INPUT_APP_ID}.png"
+          cp "$SRC_DIR/$INPUT_ICON_PATH" "$HUB_DIR/$ICON_REL"
+        fi
+
+        PRIVACY_REL=""
+        if [ -n "$INPUT_PRIVACY_PATH" ] && [ -f "$SRC_DIR/$INPUT_PRIVACY_PATH" ]; then
+          PRIVACY_REL="privacy-${INPUT_APP_ID}.html"
+          cp "$SRC_DIR/$INPUT_PRIVACY_PATH" "$HUB_DIR/$PRIVACY_REL"
+        fi
+
+        export HUB_DIR TAG ICON_REL PRIVACY_REL
+        python3 - <<'PY'
+        import json, os
+
+        hub_apps_path = os.path.join(os.environ["HUB_DIR"], "apps.json")
+        existing = []
+        if os.path.isfile(hub_apps_path):
+            try:
+                loaded = json.load(open(hub_apps_path, encoding="utf-8"))
+                if isinstance(loaded, list):
+                    existing = loaded
+            except Exception:
+                existing = []
+
+        app_id = os.environ["INPUT_APP_ID"]
+        idx = next((i for i, x in enumerate(existing) if x.get("id") == app_id), None)
+        prev = existing[idx] if idx is not None else {}
+
+        try:
+            badges = json.loads(os.environ["INPUT_BADGES"])
+            if not isinstance(badges, list):
+                badges = prev.get("badges", [])
+        except Exception:
+            badges = prev.get("badges", [])
+
+        entry = {
+            "id": app_id,
+            "name": os.environ["INPUT_APP_NAME"],
+            "subtitle": os.environ["INPUT_SUBTITLE"] or prev.get("subtitle", ""),
+            "icon": os.environ["ICON_REL"] or prev.get("icon", f"icons/{app_id}.png"),
+            "tag": os.environ["TAG"],
+            "apkName": os.environ["INPUT_APK_NAME"],
+            "badges": badges,
+        }
+        privacy_rel = os.environ["PRIVACY_REL"] or prev.get("privacyUrl", "")
+        if privacy_rel:
+            entry["privacyUrl"] = privacy_rel
+
+        if idx is None:
+            existing.append(entry)
+        else:
+            existing[idx] = entry
+
+        with open(hub_apps_path, "w", encoding="utf-8") as f:
+            json.dump(existing, f, ensure_ascii=False, indent=2)
+            f.write("\n")
+        PY
+
+        git -C "$HUB_DIR" config user.name "github-actions[bot]"
+        git -C "$HUB_DIR" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git -C "$HUB_DIR" add -A
+
+        if git -C "$HUB_DIR" rev-parse --verify HEAD >/dev/null 2>&1 && git -C "$HUB_DIR" diff --cached --quiet; then
+          echo "Entrée ${INPUT_APP_ID} déjà à jour dans ${INPUT_HUB_REPO}."
+        else
+          if git -C "$HUB_DIR" rev-parse --verify HEAD >/dev/null 2>&1; then
+            BRANCH="$(git -C "$HUB_DIR" symbolic-ref --short HEAD 2>/dev/null || echo main)"
+          else
+            BRANCH="main"
+          fi
+          git -C "$HUB_DIR" commit -m "chore: update ${INPUT_APP_NAME} hub entry"
+          # Retry with rebase once if another app workflow pushed concurrently
+          if ! git -C "$HUB_DIR" push -u origin "$BRANCH"; then
+            git -C "$HUB_DIR" pull --rebase origin "$BRANCH"
+            git -C "$HUB_DIR" push -u origin "$BRANCH"
+          fi
+        fi
+
+    - name: Upload APK and version.json to dedicated release tag
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+        INPUT_HUB_REPO: ${{ inputs.hub_repo }}
+        INPUT_APP_ID: ${{ inputs.app_id }}
+        INPUT_APP_NAME: ${{ inputs.app_name }}
+        INPUT_APK_PATH: ${{ inputs.apk_path }}
+        INPUT_APK_NAME: ${{ inputs.apk_name }}
+        INPUT_TAG: ${{ inputs.tag }}
+        VERSION_NAME: ${{ steps.meta.outputs.version_name }}
+      run: |
+        set -euo pipefail
+        if [ -z "$GH_TOKEN" ]; then
+          exit 0
+        fi
+        TAG="${INPUT_TAG:-${INPUT_APP_ID}-latest}"
+        UPLOAD_DIR="$(mktemp -d)"
+        trap 'rm -rf "$UPLOAD_DIR"' EXIT
+        cp "$INPUT_APK_PATH" "$UPLOAD_DIR/$INPUT_APK_NAME"
+        cp version.json "$UPLOAD_DIR/version.json"
+
+        if gh release view "$TAG" --repo "$INPUT_HUB_REPO" >/dev/null 2>&1; then
+          gh release upload "$TAG" "$UPLOAD_DIR/$INPUT_APK_NAME" "$UPLOAD_DIR/version.json" \
+            --repo "$INPUT_HUB_REPO" --clobber
+          gh release edit "$TAG" --repo "$INPUT_HUB_REPO" \
+            --title "${INPUT_APP_NAME} v${VERSION_NAME}" \
+            --notes-file release_notes.md
+        else
+          gh release create "$TAG" "$UPLOAD_DIR/$INPUT_APK_NAME" "$UPLOAD_DIR/version.json" \
+            --repo "$INPUT_HUB_REPO" \
+            --title "${INPUT_APP_NAME} v${VERSION_NAME}" \
+            --notes-file release_notes.md
+        fi
