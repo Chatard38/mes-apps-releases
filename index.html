@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mes Applis — Téléchargements directs</title>
+  <meta name="description" content="Téléchargez les dernières versions APK des applications Android directement et sans publicité.">
+  <style>
+    :root {
+      --bg: #070d17;
+      --surface: #0d1626;
+      --card: #111c30;
+      --border: #1e3150;
+      --accent: #38bdf8;
+      --accent-dark: #062133;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --ok: #34d399;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background:
+        radial-gradient(circle at 85% 8%, rgba(56, 189, 248, 0.16), transparent 42%),
+        radial-gradient(circle at 12% 92%, rgba(99, 102, 241, 0.12), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 28px 16px 56px;
+    }
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    .pill {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 999px;
+      padding: 5px 14px;
+      margin-bottom: 12px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(28px, 5vw, 38px);
+      letter-spacing: -0.02em;
+    }
+    header p {
+      margin: 0 auto;
+      max-width: 540px;
+      color: var(--muted);
+      font-size: 15px;
+    }
+    #apps-grid {
+      display: grid;
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+    .app-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.38);
+      display: grid;
+      grid-template-columns: 76px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    .app-icon {
+      width: 76px;
+      height: 76px;
+      border-radius: 18px;
+      object-fit: cover;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: var(--surface);
+    }
+    .app-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+    .app-name {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+    }
+    .version-chip {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ok);
+      background: rgba(52, 211, 153, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      border-radius: 999px;
+      padding: 2px 10px;
+    }
+    .app-desc {
+      margin: 0 0 10px;
+      color: #cbd5e1;
+      font-size: 15px;
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .badge {
+      font-size: 12px;
+      color: var(--muted);
+      background: rgba(148, 163, 184, 0.1);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      border-radius: 999px;
+      padding: 2px 10px;
+    }
+    .meta {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0 0 12px;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+    .btn-download {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 46px;
+      padding: 0 22px;
+      border-radius: 14px;
+      background: var(--accent);
+      color: var(--accent-dark);
+      font-weight: 700;
+      font-size: 15px;
+      text-decoration: none;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+    .btn-download:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+    .btn-secondary {
+      color: var(--accent);
+      font-size: 13px;
+      text-decoration: none;
+      padding: 6px 4px;
+    }
+    .btn-secondary:hover {
+      text-decoration: underline;
+    }
+    .notes {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(7, 13, 23, 0.55);
+      border: 1px solid rgba(30, 49, 80, 0.7);
+      font-size: 13px;
+      color: #cbd5e1;
+      white-space: pre-wrap;
+    }
+    details {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px 20px;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--accent);
+      list-style: none;
+    }
+    summary::-webkit-details-marker { display: none; }
+    ol {
+      margin: 12px 0 0;
+      padding-left: 20px;
+      color: #dbe6f5;
+      font-size: 14px;
+    }
+    li { margin-bottom: 8px; }
+    footer {
+      text-align: center;
+      margin-top: 28px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    @media (max-width: 560px) {
+      .app-card {
+        grid-template-columns: 1fr;
+      }
+      .app-icon {
+        width: 64px;
+        height: 64px;
+      }
+      .btn-download {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <span class="pill">Téléchargement direct Android</span>
+      <h1>Mes Applis</h1>
+      <p>Dernières versions officielles prêtes à installer, sans publicité et avec mises à jour automatiques.</p>
+    </header>
+
+    <main id="apps-grid" aria-live="polite"></main>
+
+    <details open>
+      <summary>Comment installer sur Android ? (1 minute)</summary>
+      <ol>
+        <li>Touchez le bouton <strong>Télécharger l’APK</strong> de l’application souhaitée.</li>
+        <li>Ouvrez le fichier téléchargé depuis la notification ou l’app <em>Fichiers / Téléchargements</em>.</li>
+        <li>Si Android le demande la première fois, autorisez l’installation depuis votre navigateur, puis appuyez sur <strong>Installer</strong>.</li>
+        <li>Par la suite, l’appli vous préviendra toute seule lorsqu’une mise à jour sera disponible — vos réglages sont conservés.</li>
+      </ol>
+    </details>
+
+    <footer>
+      Hébergé sur <a href="https://github.com/Chatard38/mes-apps-releases" rel="noopener">GitHub Releases · Chatard38/mes-apps-releases</a>
+    </footer>
+  </div>
+
+  <script>
+    const REPO = "Chatard38/mes-apps-releases";
+    const FALLBACK_APPS = [
+      {
+        id: "cielo-meteo",
+        name: "Ciélo - Météo",
+        subtitle: "Prévisions 15 jours, carte des vents, radar pluie HD et widgets néon.",
+        icon: "icons/cielo-meteo.png",
+        tag: "cielo-meteo-latest",
+        apkName: "Cielo-Meteo.apk",
+        badges: ["Sans pub", "Sans compte", "Mises à jour auto"],
+        privacyUrl: "privacy-cielo-meteo.html"
+      }
+    ];
+
+    function formatSize(bytes) {
+      if (!bytes || bytes <= 0) return "";
+      const mb = bytes / (1024 * 1024);
+      return mb.toFixed(1).replace(".", ",") + " Mo";
+    }
+
+    function formatDate(iso) {
+      if (!iso) return "";
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return "";
+      return d.toLocaleDateString("fr-FR", { day: "2-digit", month: "long", year: "numeric" });
+    }
+
+    function el(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+
+    function renderCard(app) {
+      const card = el("article", "app-card");
+
+      const img = document.createElement("img");
+      img.className = "app-icon";
+      img.src = app.icon;
+      img.alt = "Icône " + app.name;
+      card.appendChild(img);
+
+      const content = el("div");
+      const titleRow = el("div", "app-title-row");
+      titleRow.appendChild(el("h2", "app-name", app.name));
+      const versionChip = el("span", "version-chip", "Vérification…");
+      titleRow.appendChild(versionChip);
+      content.appendChild(titleRow);
+
+      content.appendChild(el("p", "app-desc", app.subtitle));
+
+      if (Array.isArray(app.badges) && app.badges.length > 0) {
+        const badges = el("div", "badges");
+        for (const label of app.badges) {
+          badges.appendChild(el("span", "badge", label));
+        }
+        content.appendChild(badges);
+      }
+
+      const meta = el("p", "meta", "Chargement des détails de la version…");
+      content.appendChild(meta);
+
+      const actions = el("div", "actions");
+      const dlLink = document.createElement("a");
+      dlLink.className = "btn-download";
+      dlLink.href = "https://github.com/" + REPO + "/releases/download/" + encodeURIComponent(app.tag) + "/" + encodeURIComponent(app.apkName);
+      dlLink.textContent = "Télécharger l’APK";
+      actions.appendChild(dlLink);
+
+      if (app.privacyUrl) {
+        const privacy = document.createElement("a");
+        privacy.className = "btn-secondary";
+        privacy.href = app.privacyUrl;
+        privacy.textContent = "Confidentialité";
+        actions.appendChild(privacy);
+      }
+      content.appendChild(actions);
+
+      const notesBox = el("div", "notes");
+      notesBox.hidden = true;
+      content.appendChild(notesBox);
+
+      card.appendChild(content);
+
+      // Query CORS-friendly GitHub REST API for this app's dedicated tag
+      fetch("https://api.github.com/repos/" + REPO + "/releases/tags/" + encodeURIComponent(app.tag))
+        .then(res => {
+          if (res.status === 404) {
+            versionChip.textContent = "Bientôt disponible";
+            meta.textContent = "Première version en attente de publication.";
+            return null;
+          }
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          return res.json();
+        })
+        .then(release => {
+          if (!release) return;
+          const apkAsset = (release.assets || []).find(a => a.name === app.apkName)
+            || (release.assets || []).find(a => a.name && a.name.endsWith(".apk"));
+          if (apkAsset && apkAsset.browser_download_url) {
+            dlLink.href = apkAsset.browser_download_url;
+          }
+          const titleText = release.name || "Dernière version";
+          const versionMatch = titleText.match(/v\d+(?:\.\d+)*/i);
+          versionChip.textContent = versionMatch ? versionMatch[0] : "Dernière version";
+
+          const parts = [];
+          const dateStr = formatDate(release.published_at || release.created_at);
+          if (dateStr) parts.push("Publiée le " + dateStr);
+          if (apkAsset && apkAsset.size) parts.push(formatSize(apkAsset.size));
+          if (apkAsset && typeof apkAsset.download_count === "number") {
+            parts.push(apkAsset.download_count + " téléchargement" + (apkAsset.download_count > 1 ? "s" : ""));
+          }
+          meta.textContent = parts.join("  ·  ") || "Prête à installer";
+
+          if (release.body && release.body.trim()) {
+            notesBox.textContent = release.body.trim().replace(/\*\*/g, "");
+            notesBox.hidden = false;
+          }
+        })
+        .catch(() => {
+          versionChip.textContent = "Lien direct";
+          meta.textContent = "Téléchargement direct via GitHub Releases.";
+        });
+
+      return card;
+    }
+
+    async function init() {
+      const grid = document.getElementById("apps-grid");
+      let apps = FALLBACK_APPS;
+      try {
+        const res = await fetch("apps.json", { cache: "no-store" });
+        if (res.ok) {
+          const parsed = await res.json();
+          if (Array.isArray(parsed) && parsed.length > 0) apps = parsed;
+        }
+      } catch (_) {}
+      grid.innerHTML = "";
+      for (const app of apps) {
+        grid.appendChild(renderCard(app));
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+[
+  {
+    "id": "cielo-meteo",
+    "name": "Ciélo - Météo",
+    "subtitle": "Prévisions 15 jours, carte des vents, radar pluie HD et widgets néon.",
+    "icon": "icons/cielo-meteo.png",
+    "tag": "cielo-meteo-latest",
+    "apkName": "Cielo-Meteo.apk",
+    "badges": [
+      "Sans pub",
+      "Sans compte",
+      "Mises à jour auto"
+    ],
+    "privacyUrl": "privacy-cielo-meteo.html"
+  }
+]

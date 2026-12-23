@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Politique de confidentialité — Ciélo - Météo</title>
+  <style>
+    :root {
+      --bg: #070d17;
+      --card: #0f1726;
+      --border: #1e2d45;
+      --accent: #38bdf8;
+      --text: #eef4fc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top right, #0e2442 0%, var(--bg) 52%);
+      color: var(--text);
+      line-height: 1.65;
+      padding: 32px 16px 56px;
+    }
+    main {
+      max-width: 780px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px 28px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 18px;
+      margin-bottom: 24px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 999px;
+      padding: 4px 12px;
+      margin-bottom: 10px;
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 28px;
+      line-height: 1.25;
+    }
+    .updated {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    h2 {
+      font-size: 18px;
+      margin: 26px 0 8px;
+      color: var(--accent);
+    }
+    p, li {
+      color: #dbe6f5;
+      font-size: 15px;
+    }
+    ul {
+      padding-left: 20px;
+      margin: 8px 0 12px;
+    }
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+    .highlight {
+      background: rgba(56, 189, 248, 0.08);
+      border-left: 3px solid var(--accent);
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin: 16px 0;
+    }
+    footer {
+      margin-top: 32px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <span class="badge">Ciélo - Météo</span>
+      <h1>Politique de confidentialité</h1>
+      <p class="updated">Dernière mise à jour : 23 décembre 2026</p>
+    </header>
+
+    <div class="highlight">
+      <strong>En bref :</strong> Ciélo - Météo ne nécessite aucun compte, ne contient aucune publicité, n'utilise aucun traceur analytique et ne vend ni ne partage aucune donnée personnelle.
+    </div>
+
+    <h2>1. Localisation approximative</h2>
+    <p>
+      L'application demande uniquement la permission de localisation approximative (<code>ACCESS_COARSE_LOCATION</code>), et seulement lorsque vous appuyez sur <em>« Ma position »</em>.
+    </p>
+    <ul>
+      <li>Vos coordonnées approximatives sont envoyées en connexion chiffrée (HTTPS) uniquement aux services météo et de géocodage nécessaires pour déterminer le nom de votre commune et afficher les prévisions locales.</li>
+      <li>Aucune localisation précise (GPS fin) ni localisation continue en arrière-plan n'est demandée.</li>
+      <li>Cette permission est facultative : vous pouvez rechercher et enregistrer des villes manuellement sans partager votre position.</li>
+    </ul>
+
+    <h2>2. Stockage local sur votre appareil</h2>
+    <p>
+      Les éléments suivants sont conservés uniquement sur votre téléphone et ne sont jamais envoyés vers un serveur appartenant au développeur :
+    </p>
+    <ul>
+      <li>Vos villes enregistrées et recherches récentes</li>
+      <li>Les dernières prévisions, cartes des vents et données radar mises en cache (pour le mode hors ligne)</li>
+      <li>Vos réglages d'apparence (thème, couleur néon, animations, alertes)</li>
+      <li>Votre image de fond personnalisée éventuelle, sélectionnée via le sélecteur photo Android (sans permission d'accès à toute votre galerie)</li>
+    </ul>
+
+    <h2>3. Notifications d'alertes météo</h2>
+    <p>
+      Si vous activez les alertes météo (permission <code>POST_NOTIFICATIONS</code>), l'application effectue des vérifications périodiques économes en batterie pour votre ville active afin de vous prévenir en cas de pluie, de forte chaleur ou d'orage. Vous pouvez désactiver ces notifications à tout moment dans les paramètres de l'application ou d'Android.
+    </p>
+
+    <h2>4. Services tiers utilisés (HTTPS)</h2>
+    <p>
+      L'application interroge directement les services suivants en HTTPS (le trafic non chiffré est désactivé) :
+    </p>
+    <ul>
+      <li><strong>Open-Meteo</strong> (modèle Météo-France AROME) — prévisions météo, historique, grilles de vents et de précipitations, recherche de villes</li>
+      <li><strong>RainViewer</strong> — tuiles radar de précipitations</li>
+      <li><strong>OpenStreetMap / Nominatim</strong> — géocodage inverse (conversion des coordonnées en nom de commune) et fonds de carte de secours</li>
+      <li><strong>Esri World Dark Gray</strong> — fonds de carte sombres minimalistes</li>
+    </ul>
+
+    <h2>5. Suppression des données</h2>
+    <p>
+      Comme aucun compte utilisateur ni serveur développeur n'existe, vous pouvez supprimer toutes vos données locales à tout moment en effaçant les données de l'application dans les paramètres Android ou en désinstallant Ciélo - Météo.
+    </p>
+
+    <h2>6. Modifications</h2>
+    <p>
+      Cette politique pourra être mise à jour en cas d'évolution des fonctionnalités de l'application. La date de mise à jour figure en haut de cette page.
+    </p>
+
+    <h2>7. Contact</h2>
+    <p>
+      Pour toute question relative à la confidentialité ou à l'application Ciélo - Météo, vous pouvez écrire à :
+      <a href="mailto:J.Dumenil@gmail.com">J.Dumenil@gmail.com</a>.
+    </p>
+
+    <footer>
+      Application : Ciélo - Météo · Identifiant Android : <code>com.aistudio.cielradar.m7k4px.vhdzdl</code>
+    </footer>
+  </main>
+</body>
+</html>
