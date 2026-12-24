@@ -29,5 +29,17 @@
     "apkUrl": "https://github.com/Chatard38/mes-apps-releases/releases/download/mijote-latest/Mijote.apk",
     "versionUrl": "https://github.com/Chatard38/mes-apps-releases/releases/download/mijote-latest/version.json",
     "notes": "feat(update): add in-app update checker via GitHub releases"
+  },
+  {
+    "id": "mijote",
+    "name": "Mijote",
+    "subtitle": "Recettes françaises et du monde, portions ajustables et liste de courses.",
+    "icon": "icons/mijote.png",
+    "tag": "mijote-latest",
+    "apkName": "Mijote.apk",
+    "badges": [
+      "Sans pub",
+      "Mises à jour auto"
+    ]
   }
 ]
