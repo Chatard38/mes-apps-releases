@@ -14,23 +14,6 @@
     "privacyUrl": "privacy-cielo-meteo.html"
   },
   {
-    "slug": "mijote",
-    "name": "Mijote",
-    "description": "Recettes françaises et du monde, ajustement des portions, annotations et liste de courses synchronisée.",
-    "packageName": "com.aistudio.mijote.rkpvzx",
-    "appId": "com.aistudio.mijote.rkpvzx",
-    "tag": "mijote-latest",
-    "apkName": "Mijote.apk",
-    "icon": "icons/mijote.png",
-    "versionCode": 1,
-    "versionName": "1.0.1",
-    "fileSizeBytes": 29968051,
-    "updatedAt": "2026-12-23T23:06:33Z",
-    "apkUrl": "https://github.com/Chatard38/mes-apps-releases/releases/download/mijote-latest/Mijote.apk",
-    "versionUrl": "https://github.com/Chatard38/mes-apps-releases/releases/download/mijote-latest/version.json",
-    "notes": "feat(update): add in-app update checker via GitHub releases"
-  },
-  {
     "id": "mijote",
     "name": "Mijote",
     "subtitle": "Recettes françaises et du monde, portions ajustables et liste de courses.",
