@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Politique de confidentialité — QuaiDirect</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1.25rem; line-height: 1.6; color: #0f172a; background: #f4f6f9; }
+    main { background: #ffffff; padding: 2rem; border-radius: 16px; box-shadow: 0 2px 10px rgba(13, 34, 61, 0.08); }
+    h1 { color: #0d223d; margin-top: 0; }
+    h2 { color: #005bbb; font-size: 1.15rem; margin-top: 1.5rem; }
+    code { background: #e9eef5; padding: 0.1rem 0.35rem; border-radius: 6px; font-size: 0.9em; }
+    footer { margin-top: 2rem; font-size: 0.85rem; color: #475569; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Politique de confidentialité — QuaiDirect</h1>
+    <p><strong>Dernière mise à jour :</strong> décembre 2026</p>
+    <p><strong>QuaiDirect</strong> est une application Android sans publicité, sans traçage et sans création de compte, conçue pour suivre les horaires et alertes de trains TER/SNCF en temps réel.</p>
+
+    <h2>1. Données enregistrées localement</h2>
+    <p>Vos trajets favoris, heures habituelles, règles d'alerte et historique de notifications sont stockés exclusivement sur votre appareil dans une base locale Android (Room). Aucune de ces données n'est envoyée vers un serveur tiers ni partagée.</p>
+
+    <h2>2. Connexions réseau</h2>
+    <p>L'application effectue uniquement des requêtes HTTPS publiques vers :</p>
+    <ul>
+      <li><code>proxy.transport.data.gouv.fr</code> — flux ouverts GTFS-RT SNCF (retards, horaires et perturbations).</li>
+      <li><code>ressources.data.sncf.com</code> — annuaire public des gares de voyageurs SNCF.</li>
+      <li><code>github.com</code> / <code>objects.githubusercontent.com</code> / <code>release-assets.githubusercontent.com</code> — vérification et téléchargement sécurisé des mises à jour de l'application.</li>
+    </ul>
+
+    <h2>3. Autorisations Android</h2>
+    <ul>
+      <li><strong>Notifications (<code>POST_NOTIFICATIONS</code>)</strong> : afficher vos rappels de départ et alertes de retard.</li>
+      <li><strong>Démarrage (<code>RECEIVE_BOOT_COMPLETED</code>)</strong> : reprogrammer vos alertes après redémarrage du téléphone.</li>
+      <li><strong>Installation de paquets (<code>REQUEST_INSTALL_PACKAGES</code>)</strong> : installer les mises à jour téléchargées volontairement depuis le hub officiel.</li>
+    </ul>
+
+    <h2>4. Publicité &amp; analytique</h2>
+    <p>QuaiDirect ne contient aucun SDK publicitaire, aucun traceur et ne collecte aucune donnée personnelle.</p>
+
+    <footer>
+      Hub officiel des releases : <a href="https://chatard38.github.io/mes-apps-releases/">https://chatard38.github.io/mes-apps-releases/</a>
+    </footer>
+  </main>
+</body>
+</html>

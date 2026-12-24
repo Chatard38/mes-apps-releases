@@ -24,5 +24,18 @@
       "Sans pub",
       "Mises à jour auto"
     ]
+  },
+  {
+    "id": "quaidirect",
+    "name": "QuaiDirect",
+    "subtitle": "Alertes et horaires TER SNCF en temps réel",
+    "icon": "icons/quaidirect.png",
+    "tag": "quaidirect-latest",
+    "apkName": "QuaiDirect.apk",
+    "badges": [
+      "Sans pub",
+      "Mises à jour auto"
+    ],
+    "privacyUrl": "privacy-quaidirect.html"
   }
 ]
