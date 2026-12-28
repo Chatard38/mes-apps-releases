@@ -37,5 +37,18 @@
       "Mises à jour auto"
     ],
     "privacyUrl": "privacy-quaidirect.html"
+  },
+  {
+    "id": "champi-search",
+    "name": "Champi Search",
+    "subtitle": "Reconnaissance de champignons en direct par caméra et carte de cueillette",
+    "icon": "icons/champi-search.png",
+    "tag": "champi-search-latest",
+    "apkName": "Champi-Search.apk",
+    "badges": [
+      "Sans pub",
+      "Mises à jour auto"
+    ],
+    "privacyUrl": "privacy-champi-search.html"
   }
 ]
